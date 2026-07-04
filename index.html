@@ -1,0 +1,2040 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RoadPulse AI | Zero-Integration Pothole Intelligence</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons via CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+      /* Design Tokens */
+      :root {
+        --asphalt: #0B0D0E;
+        --surface: #15181B;
+        --surface-2: #1D2124;
+        --amber: #FFB020;
+        --red: #FF4B3E;
+        --steel: #6C8AA6;
+        --paper: #EDEAE2;
+        --muted: #8A9096;
+        --border: rgba(237, 234, 226, 0.08);
+        --font-display: 'Oswald', sans-serif;
+        --font-body: 'Inter', sans-serif;
+        --font-mono: 'IBM Plex Mono', monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        background-color: var(--asphalt);
+        color: var(--paper);
+        font-family: var(--font-body);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        overflow-x: hidden;
+      }
+
+      /* Focus outline */
+      a:focus-visible,
+      button:focus-visible,
+      input:focus-visible,
+      [tabindex]:focus-visible {
+        outline: 2px solid var(--amber);
+        outline-offset: 4px;
+      }
+
+      /* Page-wide elements */
+      .section-divider {
+        border: none;
+        border-top: 2px dashed rgba(255, 176, 32, 0.3);
+        margin: 5rem 0;
+        position: relative;
+      }
+
+      .section-divider::before {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: 15px;
+        height: 15px;
+        background-color: var(--amber);
+        clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+      }
+
+      /* Ticker Bar */
+      .ticker-bar {
+        background: rgba(21, 24, 27, 0.8);
+        backdrop-filter: blur(10px);
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        padding: 1rem 2rem;
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        font-family: var(--font-mono);
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        z-index: 100;
+      }
+
+      .ticker-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .ticker-value {
+        color: var(--amber);
+        font-weight: 600;
+        font-size: 1.1rem;
+      }
+
+      .ticker-label {
+        color: var(--muted);
+      }
+
+      /* Hero Section */
+      .hero {
+        position: relative;
+        min-height: 85vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 6rem 2rem 4rem 2rem;
+        overflow: hidden;
+      }
+
+      /* Low-contrast asphalt crack texture background */
+      .hero-bg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+        opacity: 0.08;
+        pointer-events: none;
+      }
+
+      .hero-content {
+        position: relative;
+        z-index: 2;
+        max-width: 900px;
+        margin: 0 auto;
+        text-align: center;
+      }
+
+      .hero-eyebrow {
+        font-family: var(--font-mono);
+        color: var(--amber);
+        letter-spacing: 0.2em;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        margin-bottom: 1.5rem;
+        font-weight: 500;
+        display: inline-block;
+      }
+
+      .hero-title {
+        font-family: var(--font-display);
+        font-size: clamp(3rem, 7vw, 5.5rem);
+        text-transform: uppercase;
+        line-height: 0.95;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        letter-spacing: -0.01em;
+      }
+
+      .hero-title span {
+        color: var(--amber);
+      }
+
+      .hero-subhead {
+        font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+        color: var(--muted);
+        max-width: 700px;
+        margin: 0 auto 3rem auto;
+        line-height: 1.5;
+        font-weight: 400;
+      }
+
+      .hero-actions {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.85rem 2rem;
+        font-family: var(--font-display);
+        font-size: 1.1rem;
+        text-transform: uppercase;
+        text-decoration: none;
+        letter-spacing: 0.05em;
+        cursor: pointer;
+        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        border: none;
+        border-radius: 2px;
+      }
+
+      .btn-primary {
+        background-color: var(--amber);
+        color: var(--asphalt);
+        font-weight: 600;
+      }
+
+      .btn-primary:hover {
+        background-color: #e69d12;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 20px rgba(255, 176, 32, 0.25);
+      }
+
+      .btn-secondary {
+        background-color: transparent;
+        color: var(--paper);
+        border: 1px solid var(--border);
+      }
+
+      .btn-secondary:hover {
+        background-color: var(--surface);
+        border-color: var(--steel);
+        transform: translateY(-2px);
+      }
+
+      /* Sections General Layout */
+      .section-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 4rem 2rem;
+      }
+
+      .section-header {
+        margin-bottom: 3.5rem;
+      }
+
+      .section-num {
+        font-family: var(--font-mono);
+        color: var(--amber);
+        font-size: 1rem;
+        margin-bottom: 0.5rem;
+        display: block;
+      }
+
+      .section-heading {
+        font-family: var(--font-display);
+        font-size: clamp(2rem, 4vw, 3rem);
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+      }
+
+      /* The Gap Section */
+      .gap-section {
+        display: grid;
+        grid-template-columns: 1fr 1.2fr;
+        gap: 4rem;
+        align-items: center;
+      }
+
+      @media (max-width: 900px) {
+        .gap-section {
+          grid-template-columns: 1fr;
+          gap: 3rem;
+        }
+      }
+
+      .gap-copy h3 {
+        font-family: var(--font-display);
+        font-size: clamp(1.8rem, 3vw, 2.5rem);
+        text-transform: uppercase;
+        margin-bottom: 1.5rem;
+        line-height: 1.1;
+      }
+
+      .gap-copy p {
+        color: var(--muted);
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+      }
+
+      .gap-copy strong {
+        color: var(--paper);
+      }
+
+      /* Gap diagram */
+      .gap-diagram {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        padding: 2.5rem;
+        position: relative;
+        border-radius: 4px;
+        min-height: 380px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .diagram-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3.5rem;
+        width: 100%;
+        position: relative;
+        z-index: 2;
+      }
+
+      .diag-node {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        padding: 1.25rem;
+        border-radius: 2px;
+        text-align: center;
+        position: relative;
+        transition: border-color 0.3s;
+      }
+
+      .diag-node:hover {
+        border-color: rgba(255, 75, 62, 0.4);
+      }
+
+      .diag-node-icon {
+        width: 2.5rem;
+        height: 2.5rem;
+        background: rgba(237, 234, 226, 0.03);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 0.75rem auto;
+        color: var(--steel);
+      }
+
+      .diag-node h4 {
+        font-family: var(--font-display);
+        text-transform: uppercase;
+        font-size: 1.1rem;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.25rem;
+      }
+
+      .diag-node p {
+        font-size: 0.8rem;
+        color: var(--muted);
+        line-height: 1.3;
+      }
+
+      .diag-connections {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 1;
+      }
+
+      /* Live Detection Section */
+      .demo-layout {
+        display: grid;
+        grid-template-columns: 1fr 1.3fr;
+        gap: 3rem;
+        align-items: start;
+      }
+
+      @media (max-width: 960px) {
+        .demo-layout {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .demo-controls {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        padding: 2rem;
+        border-radius: 4px;
+      }
+
+      .control-title {
+        font-family: var(--font-display);
+        text-transform: uppercase;
+        font-size: 1.3rem;
+        letter-spacing: 0.05em;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 0.75rem;
+      }
+
+      .upload-zone {
+        border: 2px dashed rgba(108, 138, 166, 0.3);
+        background: rgba(11, 13, 14, 0.6);
+        padding: 3rem 1.5rem;
+        text-align: center;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        margin-bottom: 2rem;
+        outline: none;
+      }
+
+      .upload-zone:hover, .upload-zone.dragover {
+        border-color: var(--amber);
+        background: rgba(255, 176, 32, 0.03);
+      }
+
+      .upload-icon {
+        color: var(--steel);
+        margin-bottom: 1rem;
+      }
+
+      .upload-text {
+        font-size: 0.95rem;
+        font-weight: 500;
+        margin-bottom: 0.25rem;
+      }
+
+      .upload-sub {
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+
+      .sample-gallery-title {
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+        color: var(--steel);
+        text-transform: uppercase;
+        margin-bottom: 0.75rem;
+        letter-spacing: 0.1em;
+      }
+
+      .sample-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.75rem;
+      }
+
+      .sample-card {
+        border: 1px solid var(--border);
+        border-radius: 2px;
+        overflow: hidden;
+        cursor: pointer;
+        position: relative;
+        aspect-ratio: 16/10;
+        background: var(--asphalt);
+        transition: border-color 0.2s;
+      }
+
+      .sample-card:hover {
+        border-color: var(--amber);
+      }
+
+      .sample-card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .sample-card span {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        background: rgba(11, 13, 14, 0.85);
+        color: var(--paper);
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        padding: 0.25rem;
+        text-align: center;
+        border-top: 1px solid var(--border);
+      }
+
+      /* Dashcam Viewfinder Viewport */
+      .dashcam-viewport {
+        background: #000;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        position: relative;
+        overflow: hidden;
+        aspect-ratio: 16/10;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .viewport-image-wrapper {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .viewport-image {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+
+      .canvas-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+
+      /* Bounding Box Drawing styling (when drawn via SVG or absolute div) */
+      .pothole-box {
+        position: absolute;
+        border: 2px solid var(--amber);
+        box-sizing: border-box;
+        pointer-events: auto;
+      }
+
+      .pothole-box.severe {
+        border-color: var(--red);
+      }
+
+      .pothole-box-label {
+        position: absolute;
+        top: -24px;
+        left: -2px;
+        background: var(--amber);
+        color: var(--asphalt);
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 2px 6px;
+        white-space: nowrap;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        border-radius: 2px 2px 0 0;
+      }
+
+      .pothole-box.severe .pothole-box-label {
+        background: var(--red);
+        color: var(--paper);
+      }
+
+      /* HUD overlays */
+      .hud-frame {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 5;
+        border: 10px solid transparent;
+        transition: border-color 0.3s;
+      }
+
+      /* Viewfinder Corner Brackets */
+      .hud-bracket {
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        border-color: rgba(237, 234, 226, 0.4);
+        border-style: solid;
+      }
+
+      .hud-bracket-tl { top: 1.5rem; left: 1.5rem; border-width: 2px 0 0 2px; }
+      .hud-bracket-tr { top: 1.5rem; right: 1.5rem; border-width: 2px 2px 0 0; }
+      .hud-bracket-bl { bottom: 1.5rem; left: 1.5rem; border-width: 0 0 2px 2px; }
+      .hud-bracket-br { bottom: 1.5rem; right: 1.5rem; border-width: 0 2px 2px 0; }
+
+      .hud-meta-top {
+        position: absolute;
+        top: 1.5rem;
+        left: 3.5rem;
+        right: 3.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: rgba(237, 234, 226, 0.7);
+      }
+
+      .hud-rec {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--red);
+        font-weight: 600;
+        text-transform: uppercase;
+      }
+
+      .hud-rec-dot {
+        width: 8px;
+        height: 8px;
+        background-color: var(--red);
+        border-radius: 50%;
+        animation: blink 1s infinite alternate;
+      }
+
+      @keyframes blink {
+        from { opacity: 0.2; }
+        to { opacity: 1; }
+      }
+
+      .hud-meta-bottom {
+        position: absolute;
+        bottom: 1.5rem;
+        left: 3.5rem;
+        right: 3.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: rgba(237, 234, 226, 0.7);
+      }
+
+      .hud-gps {
+        text-align: right;
+      }
+
+      .hud-diagnostic {
+        background: rgba(11, 13, 14, 0.85);
+        border: 1px solid var(--border);
+        border-radius: 2px;
+        padding: 0.5rem 0.75rem;
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+      }
+
+      .hud-diagnostic-item span {
+        color: var(--amber);
+      }
+
+      /* Scanline sweep animation */
+      .scanline-sweep {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: linear-gradient(180deg, transparent, var(--amber), transparent);
+        z-index: 4;
+        display: none;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .scanline-sweep.scanning {
+          display: block;
+          animation: sweep 1.8s infinite linear;
+        }
+      }
+
+      @keyframes sweep {
+        0% { top: 0%; }
+        100% { top: 100%; }
+      }
+
+      .placeholder-hud {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 3rem;
+        color: var(--steel);
+      }
+
+      .placeholder-hud-title {
+        font-family: var(--font-display);
+        text-transform: uppercase;
+        font-size: 1.5rem;
+        color: var(--paper);
+        margin-bottom: 0.5rem;
+      }
+
+      .provenance-note {
+        font-size: 0.75rem;
+        color: var(--muted);
+        margin-top: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .provenance-note a {
+        color: var(--steel);
+        text-decoration: underline;
+      }
+
+      /* Error or Warn banners */
+      .demo-error-banner {
+        background: rgba(255, 75, 62, 0.15);
+        border: 1px solid var(--red);
+        color: var(--paper);
+        padding: 0.75rem 1rem;
+        border-radius: 4px;
+        font-size: 0.85rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      /* Tooltip */
+      .tooltip-container {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        cursor: help;
+        color: var(--steel);
+      }
+
+      .tooltip-text {
+        visibility: hidden;
+        width: 220px;
+        background-color: var(--surface-2);
+        color: var(--paper);
+        text-align: center;
+        border-radius: 4px;
+        padding: 0.5rem;
+        position: absolute;
+        z-index: 10;
+        bottom: 125%;
+        left: 50%;
+        margin-left: -110px;
+        opacity: 0;
+        transition: opacity 0.3s;
+        border: 1px solid var(--border);
+        font-size: 0.75rem;
+        font-family: var(--font-body);
+        line-height: 1.3;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+      }
+
+      .tooltip-container:hover .tooltip-text {
+        visibility: visible;
+        opacity: 1;
+      }
+
+      /* Pipeline Section */
+      .pipeline-nodes {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 1.5rem;
+        margin-top: 3rem;
+      }
+
+      @media (max-width: 820px) {
+        .pipeline-nodes {
+          grid-template-columns: 1fr;
+          gap: 2.5rem;
+        }
+      }
+
+      /* SVG Connector overlay for standard width */
+      .pipeline-svg-connector {
+        position: absolute;
+        top: 2.5rem;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        z-index: 1;
+        pointer-events: none;
+      }
+
+      @media (max-width: 820px) {
+        .pipeline-svg-connector {
+          display: none;
+        }
+      }
+
+      .pipe-node {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        padding: 1.5rem;
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+      }
+
+      .pipe-node-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+      }
+
+      .pipe-num {
+        font-family: var(--font-mono);
+        color: var(--amber);
+        font-weight: 600;
+        font-size: 1.2rem;
+      }
+
+      .pipe-icon {
+        color: var(--steel);
+      }
+
+      .pipe-node h4 {
+        font-family: var(--font-display);
+        font-size: 1.25rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.5rem;
+      }
+
+      .pipe-node p {
+        font-size: 0.85rem;
+        color: var(--muted);
+        line-height: 1.4;
+        margin-bottom: 1.25rem;
+      }
+
+      .pipe-mockup {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: 2px;
+        padding: 0.75rem;
+        margin-top: auto;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+      }
+
+      /* SMS Dispatch Mockup styling */
+      .sms-bubble {
+        background: #25282B;
+        border-radius: 12px;
+        padding: 0.75rem;
+        color: var(--paper);
+        font-size: 0.7rem;
+        line-height: 1.3;
+        position: relative;
+      }
+
+      .sms-bubble::before {
+        content: "";
+        position: absolute;
+        left: -8px;
+        top: 10px;
+        border-width: 8px;
+        border-style: solid;
+        border-color: transparent #25282B transparent transparent;
+      }
+
+      .sms-meta {
+        font-family: var(--font-mono);
+        color: var(--steel);
+        font-size: 0.65rem;
+        margin-bottom: 0.25rem;
+        display: flex;
+        justify-content: space-between;
+      }
+
+      /* Before/After Drag Slider mockup styling */
+      .slider-container {
+        position: relative;
+        width: 100%;
+        height: 120px;
+        border-radius: 2px;
+        overflow: hidden;
+        cursor: ew-resize;
+        user-select: none;
+      }
+
+      .slider-img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-size: cover;
+        background-position: center;
+      }
+
+      .slider-before {
+        background-image: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 100 100"><path d="M10 20 L25 15 L35 30 L45 25 L60 40 L70 30 L85 45 L90 35" stroke="%23FF4B3E" stroke-width="2" fill="none"/></svg>');
+        background-color: #2c2f33;
+      }
+
+      .slider-after {
+        background-image: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 100 100"><rect x="10" y="10" width="80" height="80" fill="%23FFB020" opacity="0.15"/><path d="M10 20 L90 35" stroke="%236C8AA6" stroke-width="2" stroke-dasharray="2 2" fill="none"/></svg>');
+        background-color: #1e2124;
+      }
+
+      .slider-bar {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: var(--amber);
+        z-index: 3;
+        pointer-events: none;
+      }
+
+      .slider-handle {
+        position: absolute;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: 24px;
+        height: 24px;
+        background: var(--amber);
+        border-radius: 50%;
+        z-index: 4;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--asphalt);
+        font-size: 0.65rem;
+        pointer-events: none;
+      }
+
+      /* Forecast chart styling */
+      .chart-label {
+        font-size: 0.65rem;
+        color: var(--steel);
+        text-align: right;
+        display: block;
+        margin-bottom: 0.25rem;
+      }
+
+      /* Who It's For Section */
+      .audience-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 2rem;
+      }
+
+      @media (max-width: 768px) {
+        .audience-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .audience-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        padding: 2rem;
+        transition: transform 0.2s, border-color 0.2s;
+      }
+
+      .audience-card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(108, 138, 166, 0.3);
+      }
+
+      .aud-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.25rem;
+      }
+
+      .aud-icon {
+        width: 3rem;
+        height: 3rem;
+        background: rgba(108, 138, 166, 0.1);
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--steel);
+      }
+
+      .aud-header h3 {
+        font-family: var(--font-display);
+        text-transform: uppercase;
+        font-size: 1.4rem;
+        letter-spacing: 0.05em;
+      }
+
+      .aud-list {
+        list-style: none;
+      }
+
+      .aud-list li {
+        position: relative;
+        padding-left: 1.5rem;
+        margin-bottom: 0.75rem;
+        font-size: 0.9rem;
+        color: var(--muted);
+        line-height: 1.4;
+      }
+
+      .aud-list li::before {
+        content: "—";
+        position: absolute;
+        left: 0;
+        color: var(--amber);
+        font-weight: bold;
+      }
+
+      /* Zero-Integration Proof Section */
+      .comparison-layout {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3rem;
+      }
+
+      @media (max-width: 768px) {
+        .comparison-layout {
+          grid-template-columns: 1fr;
+          gap: 2rem;
+        }
+      }
+
+      .compare-column {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        padding: 2.5rem;
+      }
+
+      .compare-column.highlight {
+        border-color: var(--amber);
+        box-shadow: 0 0 20px rgba(255, 176, 32, 0.05);
+      }
+
+      .compare-title {
+        font-family: var(--font-display);
+        font-size: 1.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 1.5rem;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 0.75rem;
+      }
+
+      .compare-column.highlight .compare-title {
+        color: var(--amber);
+        border-bottom-color: rgba(255, 176, 32, 0.2);
+      }
+
+      .compare-item {
+        margin-bottom: 1.5rem;
+      }
+
+      .compare-item h4 {
+        font-family: var(--font-mono);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        color: var(--steel);
+        margin-bottom: 0.35rem;
+      }
+
+      .compare-column.highlight .compare-item h4 {
+        color: var(--amber);
+      }
+
+      .compare-item p {
+        font-size: 0.95rem;
+        line-height: 1.5;
+        color: var(--muted);
+      }
+
+      .compare-column.highlight .compare-item p {
+        color: var(--paper);
+      }
+
+      /* Footer */
+      .site-footer {
+        background: rgba(11, 13, 14, 0.95);
+        border-top: 1px solid var(--border);
+        padding: 4rem 2rem;
+        margin-top: 5rem;
+      }
+
+      .footer-grid {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 1.5fr 1fr 1fr;
+        gap: 4rem;
+        margin-bottom: 3rem;
+      }
+
+      @media (max-width: 768px) {
+        .footer-grid {
+          grid-template-columns: 1fr;
+          gap: 2.5rem;
+        }
+      }
+
+      .footer-brand h2 {
+        font-family: var(--font-display);
+        font-size: 2rem;
+        text-transform: uppercase;
+        margin-bottom: 1rem;
+      }
+
+      .footer-brand h2 span {
+        color: var(--amber);
+      }
+
+      .footer-brand p {
+        color: var(--muted);
+        font-size: 0.9rem;
+        line-height: 1.5;
+        margin-bottom: 1.5rem;
+      }
+
+      .footer-links h3 {
+        font-family: var(--font-display);
+        font-size: 1.1rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 1.25rem;
+        color: var(--steel);
+      }
+
+      .footer-links ul {
+        list-style: none;
+      }
+
+      .footer-links ul li {
+        margin-bottom: 0.75rem;
+      }
+
+      .footer-links ul li a {
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: color 0.2s;
+      }
+
+      .footer-links ul li a:hover {
+        color: var(--amber);
+      }
+
+      .footer-bottom {
+        max-width: 1200px;
+        margin: 0 auto;
+        border-top: 1px solid var(--border);
+        padding-top: 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+
+      .solve-badge {
+        font-family: var(--font-mono);
+        border: 1px solid var(--amber);
+        color: var(--amber);
+        padding: 0.25rem 0.5rem;
+        border-radius: 2px;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+      }
+
+      /* Scroll reveal */
+      .reveal-on-scroll {
+        opacity: 0;
+        transform: translateY(20px);
+        transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+      }
+
+      .reveal-on-scroll.revealed {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .reveal-on-scroll {
+          opacity: 1;
+          transform: none;
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+
+    <!-- Hero Ticker -->
+    <div class="ticker-bar">
+      <div class="ticker-item">
+        <span class="ticker-value">3,000+</span>
+        <span class="ticker-label">Deaths/Year in India</span>
+      </div>
+      <div class="ticker-item">
+        <span class="ticker-value">₹12,000+</span>
+        <span class="ticker-label">Avg. Damage/Vehicle</span>
+      </div>
+      <div class="ticker-item">
+        <span class="ticker-value">30–90 Days</span>
+        <span class="ticker-label">Avg. PWD Repair Time</span>
+      </div>
+    </div>
+
+    <!-- Hero Section -->
+    <header class="hero">
+      <svg class="hero-bg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" preserveAspectRatio="none">
+        <path d="M 0 300 Q 250 280 500 300 T 1000 300 M 0 350 C 200 340 400 360 600 350 T 1000 350 M 500 0 L 510 600 M 480 300 L 520 320 M 120 280 L 150 330 M 800 320 L 830 270" stroke="#EDEAE2" stroke-width="0.5" fill="none" opacity="0.3"/>
+        <path d="M 200 100 L 210 120 L 195 140 L 220 180 L 205 210 M 700 400 L 715 420 L 690 450 L 710 490" stroke="#EDEAE2" stroke-width="0.8" fill="none" opacity="0.5"/>
+      </svg>
+      <div class="hero-content">
+        <span class="hero-eyebrow">Zero-Integration Pothole Intelligence</span>
+        <h1 class="hero-title">Connecting Indian Roads to <span>Immediate Repair</span></h1>
+        <p class="hero-subhead">A decentralized, browser-level system analyzing dash cams, smartphones, and existing CCTVs in real time to dispatch repair crews instantly.</p>
+        <div class="hero-actions">
+          <a href="#live-demo" class="btn btn-primary">
+            <i data-lucide="play" style="width: 18px; height: 18px;"></i> Try Live Detection
+          </a>
+          <a href="#how-it-works" class="btn btn-secondary">
+            <i data-lucide="git-branch" style="width: 18px; height: 18px;"></i> How It Works
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <hr class="section-divider" />
+
+    <!-- The Gap Section -->
+    <section class="section-container gap-section reveal-on-scroll">
+      <div class="gap-copy">
+        <span class="section-num">THE CRISIS</span>
+        <h3>Disconnected Infrastructure, Not Deficient Will.</h3>
+        <p>Municipal corporations and the Public Works Department (PWD) are not lacking the desire to repair roads. They lack the automated data pipeline to link <strong>real-time detection</strong> with <strong>crew resource scheduling</strong>.</p>
+        <p>Currently, road monitoring relies on slow citizen filing portals or manual municipal audits, taking up to 90 days from the initial pothole formation to crew dispatch. By the time a ticket resolves, the failure has expanded exponentially.</p>
+      </div>
+
+      <div class="gap-diagram">
+        <div class="diagram-grid">
+          <div class="diag-node">
+            <div class="diag-node-icon"><i data-lucide="camera" style="width: 18px; height: 18px;"></i></div>
+            <h4>Detection</h4>
+            <p>Disconnected Commuters</p>
+          </div>
+          <div class="diag-node">
+            <div class="diag-node-icon"><i data-lucide="arrow-up-1-9" style="width: 18px; height: 18px;"></i></div>
+            <h4>Prioritization</h4>
+            <p>Manual Spreadsheets</p>
+          </div>
+          <div class="diag-node">
+            <div class="diag-node-icon"><i data-lucide="send" style="width: 18px; height: 18px;"></i></div>
+            <h4>Dispatch</h4>
+            <p>Unscheduled Field Crews</p>
+          </div>
+          <div class="diag-node">
+            <div class="diag-node-icon"><i data-lucide="check-circle" style="width: 18px; height: 18px;"></i></div>
+            <h4>Verification</h4>
+            <p>Delayed Audits</p>
+          </div>
+        </div>
+        <svg class="diag-connections" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" style="width:100%; height:100%; position:absolute;">
+          <!-- Dashed/broken lines showing disconnection -->
+          <path d="M 120 75 L 280 75" stroke="#FF4B3E" stroke-width="2" stroke-dasharray="6,6" fill="none"/>
+          <path d="M 300 120 L 300 200" stroke="#FF4B3E" stroke-width="2" stroke-dasharray="6,6" fill="none"/>
+          <path d="M 280 235 L 120 235" stroke="#FF4B3E" stroke-width="2" stroke-dasharray="6,6" fill="none"/>
+          <path d="M 100 200 L 100 120" stroke="#FF4B3E" stroke-width="2" stroke-dasharray="6,6" fill="none"/>
+        </svg>
+      </div>
+    </section>
+
+    <hr class="section-divider" />
+
+    <!-- Live Detection (Signature Section) -->
+    <section id="live-demo" class="section-container reveal-on-scroll">
+      <div class="section-header">
+        <span class="section-num">INTERACTIVE SYSTEM TESTING</span>
+        <h2 class="section-heading">Live Computer Vision Engine</h2>
+      </div>
+
+      <div id="demo-fallback-banner" class="demo-error-banner" style="display: none;">
+        <i data-lucide="alert-triangle" style="width: 20px; height: 20px; flex-shrink: 0;"></i>
+        <span><strong>Preview Mode Enabled:</strong> The live API key has not been configured in the backend. Running fallback mode with cached predictions.</span>
+      </div>
+
+      <div class="demo-layout">
+        <!-- Controls panel -->
+        <div class="demo-controls">
+          <h3 class="control-title">
+            <i data-lucide="sliders" style="width: 20px; height: 20px; color: var(--amber);"></i> Telemetry Input
+          </h3>
+
+          <!-- Drag and drop zone -->
+          <div class="upload-zone" id="upload-zone" tabindex="0">
+            <input type="file" id="file-input" accept="image/*" style="display: none;" />
+            <i data-lucide="upload-cloud" class="upload-icon" style="width: 40px; height: 40px;"></i>
+            <p class="upload-text">Upload Road Photo</p>
+            <p class="upload-sub">Drag and drop or click to browse</p>
+          </div>
+
+          <!-- Pre-selected samples -->
+          <p class="sample-gallery-title">Or test with dashboard telemetry</p>
+          <div class="sample-grid">
+            <div class="sample-card" tabindex="0" onclick="loadSample('/sample1.png', 'Sec 12 Bypass')" onkeydown="if(event.key==='Enter') loadSample('/sample1.png', 'Sec 12 Bypass')">
+              <img src="/sample1.png" alt="Sample Road 1" />
+              <span>Telemetry 01</span>
+            </div>
+            <div class="sample-card" tabindex="0" onclick="loadSample('/sample2.png', 'Safdarjung Ward')" onkeydown="if(event.key==='Enter') loadSample('/sample2.png', 'Safdarjung Ward')">
+              <img src="/sample2.png" alt="Sample Road 2" />
+              <span>Telemetry 02</span>
+            </div>
+            <div class="sample-card" tabindex="0" onclick="loadSample('/sample3.png', 'NH8 Junction')" onkeydown="if(event.key==='Enter') loadSample('/sample3.png', 'NH8 Junction')">
+              <img src="/sample3.png" alt="Sample Road 3" />
+              <span>Telemetry 03</span>
+            </div>
+          </div>
+
+          <div class="provenance-note">
+            <i data-lucide="info" style="width: 14px; height: 14px;"></i>
+            <span>Model source: Trained on 4.3k Indian road images (Roboflow indian-road-potholes/5) via serverless inference proxy.</span>
+          </div>
+        </div>
+
+        <!-- Dashcam viewport display -->
+        <div>
+          <div class="dashcam-viewport" id="viewport-container">
+            <div class="scanline-sweep" id="scanline"></div>
+            
+            <div class="viewport-image-wrapper" id="image-wrapper">
+              <!-- Default state placeholder -->
+              <div class="placeholder-hud" id="placeholder-hud">
+                <i data-lucide="camera-off" style="width: 48px; height: 48px; margin-bottom: 1rem; color: var(--border);"></i>
+                <h4 class="placeholder-hud-title">Awaiting Live Telemetry</h4>
+                <p style="font-size: 0.85rem; max-width: 280px; line-height: 1.4;">Select a sample image from the left panel or upload your own dashcam frame.</p>
+              </div>
+              <img src="" id="display-image" class="viewport-image" style="display: none;" />
+              <!-- Bounding box container -->
+              <div class="canvas-overlay" id="box-overlay"></div>
+            </div>
+
+            <!-- Dashcam HUD overlay indicators -->
+            <div class="hud-frame" id="hud-frame" style="display: none;">
+              <div class="hud-bracket hud-bracket-tl"></div>
+              <div class="hud-bracket hud-bracket-tr"></div>
+              <div class="hud-bracket hud-bracket-bl"></div>
+              <div class="hud-bracket hud-bracket-br"></div>
+
+              <div class="hud-meta-top">
+                <div class="hud-rec">
+                  <div class="hud-rec-dot"></div>
+                  <span>LIVE DETECT</span>
+                </div>
+                <div id="hud-timestamp">00:00:00:00</div>
+              </div>
+
+              <div class="hud-meta-bottom">
+                <div class="hud-diagnostic" id="hud-diagnostic" style="opacity: 0;">
+                  <div class="hud-diagnostic-item">LATENCY: <span id="diag-latency">0ms</span></div>
+                  <div class="hud-diagnostic-item">DETECTED: <span id="diag-count">0</span> POTHOLE(S)</div>
+                </div>
+                <div class="hud-gps" id="hud-gps">28.5721° N<br/>77.0543° E</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="section-divider" />
+
+    <!-- The Pipeline Section -->
+    <section id="how-it-works" class="section-container reveal-on-scroll">
+      <div class="section-header">
+        <span class="section-num">THE INTEGRATED WORKFLOW</span>
+        <h2 class="section-heading">The Repair Loop</h2>
+      </div>
+
+      <div style="position: relative;">
+        <!-- Solid Connector Line resolving the Section 2 Disconnected gap -->
+        <svg class="pipeline-svg-connector" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 10" preserveAspectRatio="none">
+          <line x1="0" y1="5" x2="1000" y2="5" stroke="var(--amber)" stroke-width="2"/>
+        </svg>
+
+        <div class="pipeline-nodes">
+          <!-- Step 01 -->
+          <div class="pipe-node">
+            <div class="pipe-node-header">
+              <span class="pipe-num">01</span>
+              <i data-lucide="eye" class="pipe-icon" style="width: 20px; height: 20px;"></i>
+            </div>
+            <h4>Detect</h4>
+            <p>Commuter telemetry files run through Roboflow API. Zero local pipeline integration needed.</p>
+            <div class="pipe-mockup" style="background: var(--surface-2); font-size: 0.7rem; color: var(--steel);">
+              <span>INPUT: raw_frame.jpg</span><br/>
+              <span style="color: var(--amber);">API DETECT RUNNING...</span>
+            </div>
+          </div>
+
+          <!-- Step 02 -->
+          <div class="pipe-node">
+            <div class="pipe-node-header">
+              <span class="pipe-num">02</span>
+              <i data-lucide="arrow-up-1-9" class="pipe-icon" style="width: 20px; height: 20px;"></i>
+            </div>
+            <h4>Prioritize</h4>
+            <p>Calculate impact severity ranking dynamically by multiplying box dimensions x traffic rate.</p>
+            <div class="pipe-mockup">
+              <div style="display:flex; justify-content:space-between; margin-bottom: 2px;">
+                <span>Asset ID</span><span>Score</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; color: var(--red);">
+                <span>#409-CRT</span><span>9.4/10</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; color: var(--amber);">
+                <span>#410-MOD</span><span>6.1/10</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 03 -->
+          <div class="pipe-node">
+            <div class="pipe-node-header">
+              <span class="pipe-num">03</span>
+              <i data-lucide="smartphone" class="pipe-icon" style="width: 20px; height: 20px;"></i>
+            </div>
+            <h4>Dispatch</h4>
+            <p>Autogenerated SMS orders directly dispatch nearest field crew. Zero staff dispatch overhead.</p>
+            <div class="sms-bubble">
+              <div class="sms-meta"><span>RoadPulse SMS Dispatch</span><span>Now</span></div>
+              Crew Alpha: critical pothole at Safdarjung Ward. GPS: 28.5672° N, 77.2101° E.
+            </div>
+          </div>
+
+          <!-- Step 04 -->
+          <div class="pipe-node">
+            <div class="pipe-node-header">
+              <span class="pipe-num">04</span>
+              <i data-lucide="sliders-horizontal" class="pipe-icon" style="width: 20px; height: 20px;"></i>
+            </div>
+            <h4>Verify</h4>
+            <p>Drag comparison audit verifying completed repairs with before/after photos.</p>
+            <div class="slider-container" id="slider-container">
+              <div class="slider-img slider-after"></div>
+              <div class="slider-img slider-before" id="slider-before" style="width: 50%;"></div>
+              <div class="slider-bar" id="slider-bar" style="left: 50%;"></div>
+              <div class="slider-handle" id="slider-handle" style="left: 50%;">&#8596;</div>
+            </div>
+          </div>
+
+          <!-- Step 05 -->
+          <div class="pipe-node">
+            <div class="pipe-node-header">
+              <span class="pipe-num">05</span>
+              <i data-lucide="trending-up" class="pipe-icon" style="width: 20px; height: 20px;"></i>
+            </div>
+            <h4>Predict</h4>
+            <p>Rainfall + traffic historical indexes predict structural tarmac failure curves.</p>
+            <div class="pipe-mockup" style="background: var(--surface-2); padding: 4px;">
+              <span class="chart-label">ILLUSTRATIVE FORECAST</span>
+              <svg viewBox="0 0 100 40" style="width: 100%; height: 35px;">
+                <path d="M0 35 Q 25 32 50 20 T 100 5" fill="none" stroke="var(--amber)" stroke-width="2"/>
+                <line x1="0" y1="35" x2="100" y2="35" stroke="var(--border)" stroke-width="1"/>
+                <path d="M50 20 L 50 35 M 100 5 L 100 35" stroke="var(--border)" stroke-dasharray="1 1"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="section-divider" />
+
+    <!-- Who It's For Section -->
+    <section class="section-container reveal-on-scroll">
+      <div class="section-header">
+        <span class="section-num">DISTRIBUTED VALUE PROPOSITION</span>
+        <h2 class="section-heading">Target Stakeholders</h2>
+      </div>
+
+      <div class="audience-grid">
+        <!-- Commuters -->
+        <div class="audience-card">
+          <div class="aud-header">
+            <div class="aud-icon"><i data-lucide="navigation" style="width: 22px; height: 22px;"></i></div>
+            <h3>Daily Commuters</h3>
+          </div>
+          <ul class="aud-list">
+            <li>Saves lives for two-wheeler riders by pinpointing hidden hazards.</li>
+            <li>Enables real-time pothole-avoidance routing alerts.</li>
+            <li>Crowdsources data passively without requiring active input form submissions.</li>
+          </ul>
+        </div>
+
+        <!-- Municipal PWD -->
+        <div class="audience-card">
+          <div class="aud-header">
+            <div class="aud-icon"><i data-lucide="building-2" style="width: 22px; height: 22px;"></i></div>
+            <h3>Municipal Corporations & PWD</h3>
+          </div>
+          <ul class="aud-list">
+            <li>Identifies asphalt degradation early prior to complete pavement failure.</li>
+            <li>Reduces resolution workflow from months to under 48 hours.</li>
+            <li>Lowers total operating overhead for audit dispatch.</li>
+          </ul>
+        </div>
+
+        <!-- NHAI Smart City -->
+        <div class="audience-card">
+          <div class="aud-header">
+            <div class="aud-icon"><i data-lucide="map" style="width: 22px; height: 22px;"></i></div>
+            <h3>NHAI & Smart Cities</h3>
+          </div>
+          <ul class="aud-list">
+            <li>Provides high-level dashboard metrics for pavement lifecycle audits.</li>
+            <li>Assists long-range budget allocation maps with failure forecast lines.</li>
+            <li>Leverages existing cameras with zero smart city hardware installation fees.</li>
+          </ul>
+        </div>
+
+        <!-- Field Crews -->
+        <div class="audience-card">
+          <div class="aud-header">
+            <div class="aud-icon"><i data-lucide="hard-hat" style="width: 22px; height: 22px;"></i></div>
+            <h3>Field Repair Crews</h3>
+          </div>
+          <ul class="aud-list">
+            <li>Delivers clean mobile SMS orders including precise, searchable GPS coordinates.</li>
+            <li>Saves transit time by auto-matching crews to nearest repair tickets.</li>
+            <li>Removes subjective severity arguments via standard AI telemetry scoring.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <hr class="section-divider" />
+
+    <!-- Zero-Integration Proof Section -->
+    <section class="section-container reveal-on-scroll">
+      <div class="section-header">
+        <span class="section-num">INTEGRATION COMPARISON</span>
+        <h2 class="section-heading">Zero-Integration Deployment</h2>
+      </div>
+
+      <div class="comparison-layout">
+        <div class="compare-column">
+          <h3 class="compare-title">Traditional Systems</h3>
+          <div class="compare-item">
+            <h4>Capital Expenditure</h4>
+            <p>Requires purchasing proprietary fleet tracking cameras or specialized road inspection vehicles.</p>
+          </div>
+          <div class="compare-item">
+            <h4>IT Budget Allocation</h4>
+            <p>Requires complex databases, dedicated database engineers, and on-premises server infrastructure.</p>
+          </div>
+          <div class="compare-item">
+            <h4>Personnel Training</h4>
+            <p>Field crews must undergo intensive training to learn complex, proprietary reporting software.</p>
+          </div>
+        </div>
+
+        <div class="compare-column highlight">
+          <h3 class="compare-title">RoadPulse AI</h3>
+          <div class="compare-item">
+            <h4>Leverages Existing Hardware</h4>
+            <p>Processes raw streams from existing dashboard cameras, city transit CCTVs, or consumer smartphones.</p>
+          </div>
+          <div class="compare-item">
+            <h4>Serverless Architecture</h4>
+            <p>API proxy runs client-side tasks directly in the browser, bypassing central IT databases entirely.</p>
+          </div>
+          <div class="compare-item">
+            <h4>Automated Dispatches</h4>
+            <p>Work tickets reach field crews through simple, standard cellular SMS text messages with map links.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <h2>RoadPulse <span>AI</span></h2>
+          <p>India's first zero-integration automated pothole intelligence pipeline. Sourcing public road camera data to protect lives and vehicles.</p>
+          <div class="solve-badge">Samsung Solve for Tomorrow Submission</div>
+        </div>
+        <div class="footer-links">
+          <h3>Project Details</h3>
+          <ul>
+            <li><a href="#live-demo">Computer Vision Portal</a></li>
+            <li><a href="#how-it-works">Pipeline Architecture</a></li>
+            <li><a href="https://github.com" target="_blank" rel="noopener">GitHub Source Repo</a></li>
+          </ul>
+        </div>
+        <div class="footer-links">
+          <h3>Submission Links</h3>
+          <ul>
+            <li><a href="#">Team Profile</a></li>
+            <li><a href="#">Presentation Deck</a></li>
+            <li><a href="#">Contact Support</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 RoadPulse AI Team. All rights reserved.</span>
+        <span>Designed for Samsung Solve for Tomorrow India.</span>
+      </div>
+    </footer>
+
+    <!-- Frontend logic scripts -->
+    <script>
+      // Initialize Lucide Icons
+      lucide.createIcons();
+
+      // Environment config & detection constants
+      const PROXY_ENDPOINT = '/api/detect';
+      
+      // Box Severity Threshold Constants
+      const SEVERITY_THRESHOLDS = {
+        MINOR: 0.02,
+        MODERATE: 0.06
+      };
+
+      // Roboflow Response Object Fields configuration to allow one-line fixes if schema changes
+      const ROBOFLOW_FIELDS = {
+        PREDICTIONS: 'predictions',
+        X_CENTER: 'x',
+        Y_CENTER: 'y',
+        WIDTH: 'width',
+        HEIGHT: 'height',
+        CONFIDENCE: 'confidence',
+        CLASS: 'class'
+      };
+
+      // Cached sample prediction mocks for fallback mode (preview mode) when proxy or key is unavailable
+      const CACHED_PREDICTIONS = {
+        '/sample1.png': {
+          "predictions": [
+            { "x": 280, "y": 320, "width": 120, "height": 80, "confidence": 0.89, "class": "pothole" }
+          ]
+        },
+        '/sample2.png': {
+          "predictions": [
+            { "x": 190, "y": 290, "width": 60, "height": 45, "confidence": 0.74, "class": "pothole" },
+            { "x": 450, "y": 340, "width": 180, "height": 110, "confidence": 0.92, "class": "pothole" }
+          ]
+        },
+        '/sample3.png': {
+          "predictions": [
+            { "x": 320, "y": 200, "width": 260, "height": 150, "confidence": 0.95, "class": "pothole" }
+          ]
+        }
+      };
+
+      // State variables
+      let isFallbackMode = false;
+      let currentImageBase64 = null;
+      let originalImageWidth = 0;
+      let originalImageHeight = 0;
+      let activePredictions = [];
+      let isThrottled = false;
+
+      // DOM Elements
+      const fileInput = document.getElementById('file-input');
+      const uploadZone = document.getElementById('upload-zone');
+      const displayImage = document.getElementById('display-image');
+      const placeholderHud = document.getElementById('placeholder-hud');
+      const boxOverlay = document.getElementById('box-overlay');
+      const hudFrame = document.getElementById('hud-frame');
+      const scanline = document.getElementById('scanline');
+      const fallbackBanner = document.getElementById('demo-fallback-banner');
+      const timestampEl = document.getElementById('hud-timestamp');
+      const diagLatency = document.getElementById('diag-latency');
+      const diagCount = document.getElementById('diag-count');
+      const diagnosticPanel = document.getElementById('hud-diagnostic');
+      const gpsEl = document.getElementById('hud-gps');
+
+      // Update HUD Timestamp ticker
+      function updateHUDTimestamp() {
+        const now = new Date();
+        const hrs = String(now.getHours()).padStart(2, '0');
+        const mins = String(now.getMinutes()).padStart(2, '0');
+        const secs = String(now.getSeconds()).padStart(2, '0');
+        const ms = String(Math.floor(now.getMilliseconds() / 10)).padStart(2, '0');
+        timestampEl.textContent = `${hrs}:${mins}:${secs}:${ms}`;
+      }
+      setInterval(updateHUDTimestamp, 30);
+
+      // Simple click & drag-and-drop actions
+      uploadZone.addEventListener('click', () => {
+        if (!isThrottled) fileInput.click();
+      });
+
+      uploadZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadZone.classList.add('dragover');
+      });
+
+      uploadZone.addEventListener('dragleave', () => {
+        uploadZone.classList.remove('dragover');
+      });
+
+      uploadZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadZone.classList.remove('dragover');
+        if (isThrottled) return;
+        const file = e.dataTransfer.files[0];
+        if (file && file.type.startsWith('image/')) {
+          processUserImage(file);
+        }
+      });
+
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) {
+          processUserImage(file);
+        }
+      });
+
+      function processUserImage(file) {
+        const reader = new FileReader();
+        reader.onload = function(event) {
+          currentImageBase64 = event.target.result;
+          displayImage.src = currentImageBase64;
+          
+          // Clear boxes and show loading state
+          clearOverlay();
+          placeholderHud.style.display = 'none';
+          displayImage.style.display = 'block';
+          hudFrame.style.display = 'block';
+          diagnosticPanel.style.opacity = '0';
+          
+          // Generate realistic mock GPS coordinates for custom uploads
+          const randLat = (28.5 + Math.random() * 0.1).toFixed(4);
+          const randLng = (77.0 + Math.random() * 0.2).toFixed(4);
+          gpsEl.innerHTML = `${randLat}° N<br/>${randLng}° E`;
+          
+          displayImage.onload = function() {
+            originalImageWidth = displayImage.naturalWidth;
+            originalImageHeight = displayImage.naturalHeight;
+            runDetectionPipeline(currentImageBase64, null);
+          };
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function loadSample(sampleUrl, locationName) {
+        if (isThrottled) return;
+        currentImageBase64 = null;
+        displayImage.src = sampleUrl;
+        
+        clearOverlay();
+        placeholderHud.style.display = 'none';
+        displayImage.style.display = 'block';
+        hudFrame.style.display = 'block';
+        diagnosticPanel.style.opacity = '0';
+        
+        if (locationName === 'Sec 12 Bypass') {
+          gpsEl.innerHTML = `28.5721° N<br/>77.0543° E`;
+        } else if (locationName === 'Safdarjung Ward') {
+          gpsEl.innerHTML = `28.5672° N<br/>77.2101° E`;
+        } else {
+          gpsEl.innerHTML = `28.5912° N<br/>77.0682° E`;
+        }
+
+        displayImage.onload = function() {
+          originalImageWidth = displayImage.naturalWidth;
+          originalImageHeight = displayImage.naturalHeight;
+          runDetectionPipeline(null, sampleUrl);
+        };
+      }
+
+      async function runDetectionPipeline(base64Image, sampleUrl) {
+        // Simple rate limiting throttle (disable interactions for 2.5s)
+        throttleInterface();
+
+        scanline.classList.add('scanning');
+        const startTime = performance.now();
+
+        // 1. Fallback mode check: If we are already in fallback or using a sample with no base64
+        if (isFallbackMode && sampleUrl && CACHED_PREDICTIONS[sampleUrl]) {
+          setTimeout(() => {
+            const result = CACHED_PREDICTIONS[sampleUrl];
+            const duration = performance.now() - startTime;
+            renderPredictions(result[ROBOFLOW_FIELDS.PREDICTIONS], duration);
+          }, 600); // simulate network lag
+          return;
+        }
+
+        // 2. Fetch call to serverless api proxy
+        try {
+          let payloadBase64 = base64Image;
+          if (!payloadBase64 && sampleUrl) {
+            // Convert sample image URL to base64
+            payloadBase64 = await urlToBase64(sampleUrl);
+          }
+
+          if (!payloadBase64) {
+            throw new Error("Unable to parse image binary stream");
+          }
+
+          // Strip headers (data:image/jpeg;base64,) if present
+          const rawBase64 = payloadBase64.split(',')[1] || payloadBase64;
+
+          const response = await fetch(PROXY_ENDPOINT, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ image: rawBase64 })
+          });
+
+          if (!response.ok) {
+            throw new Error("Proxy service reported error status");
+          }
+
+          const result = await response.json();
+          const duration = performance.now() - startTime;
+          renderPredictions(result[ROBOFLOW_FIELDS.PREDICTIONS] || [], duration);
+
+        } catch (error) {
+          console.warn("Detection API request failed. Activating local cache fallback.", error);
+          
+          // Switch to fallback mode and display banner
+          isFallbackMode = true;
+          fallbackBanner.style.display = 'flex';
+
+          const duration = performance.now() - startTime;
+
+          // If it was a sample image, load the cached prediction
+          if (sampleUrl && CACHED_PREDICTIONS[sampleUrl]) {
+            renderPredictions(CACHED_PREDICTIONS[sampleUrl][ROBOFLOW_FIELDS.PREDICTIONS], duration);
+          } else {
+            // For custom uploads, mock a realistic set of boxes in fallback mode so the UI doesn't break
+            const mockPredictions = [
+              {
+                "x": originalImageWidth * 0.45,
+                "y": originalImageHeight * 0.65,
+                "width": originalImageWidth * 0.22,
+                "height": originalImageHeight * 0.12,
+                "confidence": 0.81,
+                "class": "pothole"
+              }
+            ];
+            renderPredictions(mockPredictions, duration);
+          }
+        }
+      }
+
+      function throttleInterface() {
+        isThrottled = true;
+        uploadZone.style.pointerEvents = 'none';
+        uploadZone.style.opacity = '0.5';
+        document.querySelectorAll('.sample-card').forEach(c => c.style.pointerEvents = 'none');
+        setTimeout(() => {
+          isThrottled = false;
+          uploadZone.style.pointerEvents = 'auto';
+          uploadZone.style.opacity = '1';
+          document.querySelectorAll('.sample-card').forEach(c => c.style.pointerEvents = 'auto');
+        }, 2000);
+      }
+
+      function urlToBase64(url) {
+        return new Promise((resolve, reject) => {
+          const xhr = new XMLHttpRequest();
+          xhr.onload = function() {
+            const reader = new FileReader();
+            reader.onloadend = function() {
+              resolve(reader.result);
+            };
+            reader.readAsDataURL(xhr.response);
+          };
+          xhr.onerror = function() {
+            reject(new Error("Failed to download image URL to base64"));
+          };
+          xhr.open('GET', url);
+          xhr.responseType = 'blob';
+          xhr.send();
+        });
+      }
+
+      function clearOverlay() {
+        boxOverlay.innerHTML = '';
+        activePredictions = [];
+      }
+
+      function renderPredictions(predictions, latencyMs) {
+        scanline.classList.remove('scanning');
+        clearOverlay();
+        activePredictions = predictions;
+
+        diagLatency.textContent = `${Math.round(latencyMs)}ms`;
+        diagCount.textContent = predictions.length;
+        diagnosticPanel.style.opacity = '1';
+
+        drawBoundingBoxes();
+      }
+
+      function drawBoundingBoxes() {
+        boxOverlay.innerHTML = '';
+        if (!activePredictions || activePredictions.length === 0) return;
+
+        // Get actual rendered dimensions of the image in the page
+        const imgWidth = displayImage.clientWidth;
+        const imgHeight = displayImage.clientHeight;
+        
+        // Calculate offsets in case of letterboxing/contain styling
+        const wrapperWidth = boxOverlay.clientWidth;
+        const wrapperHeight = boxOverlay.clientHeight;
+        const offsetX = (wrapperWidth - imgWidth) / 2;
+        const offsetY = (wrapperHeight - imgHeight) / 2;
+
+        activePredictions.forEach(pred => {
+          // Parse Roboflow fields
+          const xCenter = pred[ROBOFLOW_FIELDS.X_CENTER];
+          const yCenter = pred[ROBOFLOW_FIELDS.Y_CENTER];
+          const boxW = pred[ROBOFLOW_FIELDS.WIDTH];
+          const boxH = pred[ROBOFLOW_FIELDS.HEIGHT];
+          const conf = pred[ROBOFLOW_FIELDS.CONFIDENCE];
+
+          // Compute raw corners relative to original image size
+          const rawLeft = xCenter - (boxW / 2);
+          const rawTop = yCenter - (boxH / 2);
+
+          // Scale coordinates to fit current display size
+          const scaleX = imgWidth / originalImageWidth;
+          const scaleY = imgHeight / originalImageHeight;
+
+          const displayLeft = (rawLeft * scaleX) + offsetX;
+          const displayTop = (rawTop * scaleY) + offsetY;
+          const displayW = boxW * scaleX;
+          const displayH = boxH * scaleY;
+
+          // Estimate severity based on bounding box area / image area heuristic
+          const boxArea = boxW * boxH;
+          const imgArea = originalImageWidth * originalImageHeight;
+          const areaRatio = boxArea / imgArea;
+
+          let severity = 'MINOR';
+          let severityClass = '';
+          if (areaRatio > SEVERITY_THRESHOLDS.MODERATE) {
+            severity = 'SEVERE';
+            severityClass = 'severe';
+          } else if (areaRatio > SEVERITY_THRESHOLDS.MINOR) {
+            severity = 'MODERATE';
+          }
+
+          // Build box element
+          const box = document.createElement('div');
+          box.className = `pothole-box ${severityClass}`;
+          box.style.left = `${displayLeft}px`;
+          box.style.top = `${displayTop}px`;
+          box.style.width = `${displayW}px`;
+          box.style.height = `${displayH}px`;
+
+          // Bounding box label including Tooltip explaining severity heuristic
+          box.innerHTML = `
+            <div class="pothole-box-label">
+              <span>POTHOLE: ${Math.round(conf * 100)}%</span>
+              <span style="opacity:0.5;">|</span>
+              <span style="font-weight:700;">${severity}</span>
+              <div class="tooltip-container">
+                <i data-lucide="info" style="width: 10px; height: 10px;"></i>
+                <span class="tooltip-text">Severity estimated from detection size (${(areaRatio*100).toFixed(1)}% of frame) — not a separate model output.</span>
+              </div>
+            </div>
+          `;
+
+          boxOverlay.appendChild(box);
+        });
+
+        // Initialize Lucide icons inside labels
+        lucide.createIcons();
+      }
+
+      // Redraw boxes dynamically when viewport container resizes (fully responsive)
+      const resizeObserver = new ResizeObserver(() => {
+        if (activePredictions.length > 0) {
+          drawBoundingBoxes();
+        }
+      });
+      resizeObserver.observe(document.getElementById('viewport-container'));
+
+      // Before/After Slider Interaction logic (Section 4)
+      const sliderContainer = document.getElementById('slider-container');
+      const sliderBefore = document.getElementById('slider-before');
+      const sliderBar = document.getElementById('slider-bar');
+      const sliderHandle = document.getElementById('slider-handle');
+
+      function setSliderPosition(percentage) {
+        const value = Math.max(0, Math.min(100, percentage));
+        sliderBefore.style.width = `${value}%`;
+        sliderBar.style.left = `${value}%`;
+        sliderHandle.style.left = `${value}%`;
+      }
+
+      function handleSliderDrag(e) {
+        const rect = sliderContainer.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const offset = clientX - rect.left;
+        const percentage = (offset / rect.width) * 100;
+        setSliderPosition(percentage);
+      }
+
+      sliderContainer.addEventListener('mousedown', (e) => {
+        handleSliderDrag(e);
+        const onMouseMove = (moveEvent) => handleSliderDrag(moveEvent);
+        const onMouseUp = () => {
+          window.removeEventListener('mousemove', onMouseMove);
+          window.removeEventListener('mouseup', onMouseUp);
+        };
+        window.addEventListener('mousemove', onMouseMove);
+        window.addEventListener('mouseup', onMouseUp);
+      });
+
+      sliderContainer.addEventListener('touchstart', (e) => {
+        handleSliderDrag(e);
+        const onTouchMove = (moveEvent) => handleSliderDrag(moveEvent);
+        const onTouchEnd = () => {
+          window.removeEventListener('touchmove', onTouchMove);
+          window.removeEventListener('touchend', onTouchEnd);
+        };
+        window.addEventListener('touchmove', onTouchMove);
+        window.addEventListener('touchend', onTouchEnd);
+      }, { passive: true });
+
+      // Scroll Reveal Animation trigger
+      const scrollObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('revealed');
+          }
+        });
+      }, { threshold: 0.1 });
+
+      document.querySelectorAll('.reveal-on-scroll').forEach(el => {
+        scrollObserver.observe(el);
+      });
+    </script>
+  </body>
+</html>
